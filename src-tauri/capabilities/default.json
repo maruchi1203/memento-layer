@@ -1,0 +1,12 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Both windows read/write the data file and listen for changes",
+  "windows": [
+    "wallpaper",
+    "panel"
+  ],
+  "permissions": [
+    "core:default"
+  ]
+}
