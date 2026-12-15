@@ -1,4 +1,4 @@
-// Add and delete memos. The period is optional; a memo with one shows what it costs in remaining life.
+// Add and delete memos. The deadline is optional; a memo with one shows what it costs in remaining life.
 import { useState } from "react";
 import type { AppData, Memo } from "../lib/data";
 import { MEMO_COLORS, formatShare, memoRange, memoShare, memoWeeksAhead, todayString } from "../lib/memo";
@@ -10,12 +10,11 @@ type Props = { data: AppData; styles: Record<"input" | "button" | "row", React.C
 
 export function MemoSection({ data, styles }: Props) {
   const [title, setTitle] = useState("");
-  const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
   const [color, setColor] = useState(MEMO_COLORS[0]);
   const [touched, setTouched] = useState(false);
 
-  const error = validateMemo(title, start, end);
+  const error = validateMemo(title, end);
   const lifeEnd = lifeEndOf(data);
   const now = new Date();
 
@@ -24,13 +23,13 @@ export function MemoSection({ data, styles }: Props) {
     if (error) return;
     const memo: Memo = { id: crypto.randomUUID(), title: title.trim(), color };
     if (end !== "") {
-      // A deadline alone runs from today, so it still shows how much time it takes up.
-      memo.start = start || todayString();
+      // Only the deadline is asked for. The memo runs from the day it is written,
+      // so the grid can still show how much of the remaining time it takes up.
+      memo.start = todayString();
       memo.end = end;
     }
     await saveData({ ...data, memos: [...data.memos, memo] });
     setTitle("");
-    setStart("");
     setEnd("");
     setTouched(false);
     // Next memo gets the next color, so neighbours on the grid stay distinguishable.
@@ -44,10 +43,11 @@ export function MemoSection({ data, styles }: Props) {
   return (
     <>
       <div style={{ ...styles.row, flexWrap: "wrap" }}>
-        <input placeholder="메모 (기간은 선택)" value={title} onChange={(e) => setTitle(e.target.value)} style={{ ...styles.input, flex: "1 1 220px" }} />
-        <input type="date" value={start} onChange={(e) => setStart(e.target.value)} style={styles.input} />
-        ~
-        <input type="date" value={end} onChange={(e) => setEnd(e.target.value)} style={styles.input} />
+        <input placeholder="메모 (기한은 선택)" value={title} onChange={(e) => setTitle(e.target.value)} style={{ ...styles.input, flex: "1 1 220px" }} />
+        <label style={{ display: "flex", alignItems: "center", gap: 6 }}>
+          기한
+          <input type="date" value={end} min={todayString()} onChange={(e) => setEnd(e.target.value)} style={styles.input} />
+        </label>
         <span style={{ display: "flex", gap: 6 }}>
           {MEMO_COLORS.map((c) => (
             <button key={c} onClick={() => setColor(c)} aria-label={`색 ${c}`}

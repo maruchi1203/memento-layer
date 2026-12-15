@@ -1,6 +1,6 @@
-// Prints validateProfile() for inputs a user could really type into the panel.
+// Prints validateProfile() and validateMemo() for inputs a user could really type into the panel.
 // Run: node --watch scripts/try-validate.ts
-import { validateProfile } from "../src/panel/validate.ts";
+import { validateMemo, validateProfile } from "../src/panel/validate.ts";
 
 const now = new Date(2026, 11, 15, 17, 0, 0); // 2026-12-15 17:00 local
 
@@ -24,4 +24,20 @@ const cases: [string, string, number][] = [
 for (const [label, birth, age] of cases) {
   const result = validateProfile(birth, age, now);
   console.log(`${result === null ? "저장 가능" : "거부    "} | ${label} (${birth || "빈칸"}, ${age})${result ? `\n           → "${result}"` : ""}`);
+}
+
+// validateMemo(): title plus an optional deadline. "today" is fixed so the output doesn't drift.
+const today = "2026-12-15";
+const memoCases: [string, string, string][] = [
+  ["제목만 (기한 없음)", "운동", ""],
+  ["제목 비어 있음", "   ", "2027-01-01"],
+  ["기한 있음", "자격증", "2027-03-31"],
+  ["기한이 오늘", "마감", "2026-12-15"],
+  ["지난 기한", "마감", "2026-12-14"],
+  ["없는 날짜 (MCP가 보낼 수 있음)", "마감", "2027-02-30"],
+];
+
+for (const [label, title, end] of memoCases) {
+  const result = validateMemo(title, end, today);
+  console.log(`${result === null ? "저장 가능" : "거부    "} | ${label} (${end || "빈칸"})${result ? `\n           → "${result}"` : ""}`);
 }

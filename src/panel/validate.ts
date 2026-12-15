@@ -38,18 +38,14 @@ export function validateProfile(
 }
 
 /** Checks a new memo. Same contract as validateProfile: null means it may be saved. */
-export function validateMemo(title: string, start: string, end: string, today = todayString()): string | null {
+export function validateMemo(title: string, end: string, today = todayString()): string | null {
   if (title.trim() === "") return "메모 제목을 입력하세요.";
-  // The period is optional. Only an end date is a deadline (MemoSection starts it today);
-  // only a start date says nothing about how long it takes, so it is refused.
-  if (start === "" && end === "") return null;
-  if (end === "") return "종료일(기한)도 입력하세요. 기간 없이 저장하려면 시작일을 비우세요.";
-  const bad = (start === "" ? null : dateError(start)) ?? dateError(end);
+  // The deadline is optional. With one, the memo runs from today (MemoSection sets start).
+  if (end === "") return null;
+  const bad = dateError(end);
   if (bad) return bad;
-  // A deadline alone starts today, so it can't already be over.
-  if (start === "") return end < today ? "기한이 이미 지났어요." : null;
   // "YYYY-MM-DD" strings sort the same way as the dates they name.
-  if (end < start) return "종료일이 시작일보다 빨라요.";
+  if (end < today) return "기한이 이미 지났어요.";
   return null;
 }
 
