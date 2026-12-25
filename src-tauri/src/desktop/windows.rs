@@ -10,12 +10,17 @@
 use windows::Win32::Foundation::{COLORREF, HWND, LPARAM, WPARAM};
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{BOOL, w};
+use tauri::WebviewWindow;
 
 /// Undocumented message that makes Explorer create the wallpaper `WorkerW`.
 const SPAWN_WORKERW: u32 = 0x052C;
 
-pub fn attach(raw: isize) -> Result<&'static str, String> {
-    let hwnd = HWND(raw as *mut _);
+fn hwnd_of(window: &WebviewWindow) -> Result<HWND, String> {
+    Ok(HWND(window.hwnd().map_err(|e| e.to_string())?.0))
+}
+
+pub fn attach(window: &WebviewWindow) -> Result<&'static str, String> {
+    let hwnd = hwnd_of(window)?;
     unsafe {
         let progman = FindWindowW(w!("Progman"), None).map_err(|e| format!("Progman: {e}"))?;
         let mut result = 0usize;
@@ -60,8 +65,8 @@ pub fn attach(raw: isize) -> Result<&'static str, String> {
 
 /// The reverse of `attach`: makes the window an ordinary top-level window over the
 /// primary monitor, so it can take clicks and typing (edit mode). `attach` puts it back.
-pub fn detach(raw: isize) -> Result<(), String> {
-    let hwnd = HWND(raw as *mut _);
+pub fn detach(window: &WebviewWindow) -> Result<(), String> {
+    let hwnd = hwnd_of(window)?;
     unsafe {
         SetParent(hwnd, None).map_err(|e| format!("SetParent: {e}"))?;
         // Top-level coordinates are screen coordinates: the primary monitor starts at (0,0).
@@ -87,9 +92,9 @@ unsafe extern "system" fn find_legacy_workerw(top: HWND, out: LPARAM) -> BOOL {
     BOOL(1)
 }
 
-/// Windows build number (e.g. "19045" = Win10 22H2, "26100" = Win11 24H2), for bug reports.
+/// The build number tells versions apart: 19045 is Win10 22H2, 26100 is Win11 24H2.
 /// Only shown to the user: `attach` decides by the window layout it finds, not by this number.
-pub fn windows_build() -> String {
+pub fn os_version() -> String {
     use windows::Win32::System::Registry::{HKEY_LOCAL_MACHINE, RRF_RT_REG_SZ, RegGetValueW};
     let mut buf = [0u16; 32];
     let mut bytes = (buf.len() * 2) as u32;
@@ -105,10 +110,10 @@ pub fn windows_build() -> String {
         )
     };
     if status.is_err() {
-        return "unknown".into();
+        return "Windows".into();
     }
     let chars = (bytes as usize / 2).saturating_sub(1); // drop the trailing NUL
-    String::from_utf16_lossy(&buf[..chars])
+    format!("Windows build {}", String::from_utf16_lossy(&buf[..chars]))
 }
 
 /// Re-applies the user's own wallpaper so Explorer repaints over our last frame on exit.

@@ -1,0 +1,28 @@
+{
+  "remaining": [
+    { "name": "ordinary", "birth": "1998-03-02", "targetAge": 80, "now": "2026-12-14T17:00:00", "expect": { "end": "2078-03-02", "months": 614, "weeks": 2672, "days": 18705 } },
+    { "name": "Feb 29 birthday ends on Mar 1", "birth": "2000-02-29", "targetAge": 81, "now": "2026-12-14T17:00:00", "expect": { "end": "2081-03-01", "months": 650, "weeks": 2828, "days": 19800 } },
+    { "name": "last hours are D-day", "birth": "1946-12-15", "targetAge": 80, "now": "2026-12-14T17:00:00", "expect": { "end": "2026-12-15", "months": 0, "weeks": 0, "days": 0 } },
+    { "name": "end day has begun", "birth": "1946-12-14", "targetAge": 80, "now": "2026-12-14T17:00:00", "expect": null },
+    { "name": "long past", "birth": "1930-01-01", "targetAge": 80, "now": "2026-12-14T17:00:00", "expect": null },
+    { "name": "7 hours into the month", "birth": "1947-01-14", "targetAge": 80, "now": "2026-12-14T17:00:00", "expect": { "end": "2027-01-14", "months": 0, "weeks": 4, "days": 30 } },
+    { "name": "one month and 7 hours", "birth": "1947-01-15", "targetAge": 80, "now": "2026-12-14T17:00:00", "expect": { "end": "2027-01-15", "months": 1, "weeks": 4, "days": 31 } }
+  ],
+  "memo": [
+    { "name": "ahead", "start": "2027-01-01", "end": "2027-03-31", "now": "2026-12-14T17:00:00", "lifeEnd": "2078-03-02T00:00:00", "weeks": 13, "share": 0.004811472689323654 },
+    { "name": "in progress", "start": "2026-12-01", "end": "2026-12-20", "now": "2026-12-14T17:00:00", "lifeEnd": "2078-03-02T00:00:00", "weeks": 1, "share": 0.00033635758152216285 },
+    { "name": "ends today", "start": "2026-12-14", "end": "2026-12-14", "now": "2026-12-14T17:00:00", "lifeEnd": "2078-03-02T00:00:00", "weeks": 1, "share": 0.00001559273556725258 },
+    { "name": "finished", "start": "2026-11-01", "end": "2026-11-30", "now": "2026-12-14T17:00:00", "lifeEnd": "2078-03-02T00:00:00", "weeks": 0, "share": 0 },
+    { "name": "cut off at the end of life", "start": "2078-01-01", "end": "2079-01-01", "now": "2026-12-14T17:00:00", "lifeEnd": "2078-03-02T00:00:00", "weeks": 9, "share": 0.0032076484595491028 },
+    { "name": "no period", "start": null, "end": null, "now": "2026-12-14T17:00:00", "lifeEnd": "2078-03-02T00:00:00", "weeks": 0, "share": 0 }
+  ],
+  "validateMemo": [
+    { "name": "title only", "title": "운동", "end": "", "today": "2026-12-15", "expect": null },
+    { "name": "blank title", "title": "   ", "end": "2027-01-01", "today": "2026-12-15", "expect": "메모 제목을 입력하세요." },
+    { "name": "with deadline", "title": "자격증", "end": "2027-03-31", "today": "2026-12-15", "expect": null },
+    { "name": "deadline today", "title": "마감", "end": "2026-12-15", "today": "2026-12-15", "expect": null },
+    { "name": "past deadline", "title": "마감", "end": "2026-12-14", "today": "2026-12-15", "expect": "기한이 이미 지났어요." },
+    { "name": "impossible date", "title": "마감", "end": "2027-02-30", "today": "2026-12-15", "expect": "없는 날짜예요." },
+    { "name": "wrong format", "title": "마감", "end": "27/3/31", "today": "2026-12-15", "expect": "날짜는 YYYY-MM-DD 형식이어야 해요." }
+  ]
+}

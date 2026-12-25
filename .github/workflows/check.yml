@@ -1,0 +1,35 @@
+# Builds and tests on the three systems. It can't show whether the wallpaper really sits
+# behind the icons: that needs a person at a real desktop.
+name: check
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install Linux libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev
+      - run: npm ci
+      - run: npm run build
+      - run: npm run test:ts
+      - run: npm run test:rust
+      - run: npm run app:build -- --debug --no-bundle
+      - run: npm run test:mcp

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" font-family="'Malgun Gothic', sans-serif">
+  <title>시작용 틀</title>
+  <!--
+    이 파일을 복사해서 고치면 새 테마가 됩니다. 저장하면 바탕화면이 1초쯤 뒤에 바뀝니다.
+    <title>이 설정 창에 보이는 이름입니다.
+
+    아래 이름을 겹중괄호로 감싸 쓰면 값으로 바뀝니다.
+      count, unit, targetAge    남은 시간의 숫자와 단위, 목표 나이
+      message                   생년월일이 없거나 목표 나이가 지났을 때의 안내 (평소에는 빈칸)
+      percent, share            지나간 인생 (62.1 과 0.621)
+      memo1 ~ memo5             메모 제목 (기한이 가까운 순서)
+      memo1Day, memo1Color      그 메모의 D-day 와 색
+      memoMore                  다 못 적은 메모 수 (예: 외 2개)
+      hourAngle, minuteAngle    시계 바늘의 각도
+      shortcut                  메모 편집 단축키
+  -->
+
+  <!-- 배경은 화면보다 크게 그려야 넓은 모니터에서도 꽉 찹니다. -->
+  <rect x="-2000" y="-2000" width="6000" height="5000" fill="#1f2d3d"/>
+  <circle cx="1560" cy="260" r="120" fill="#f3e3b3"/>
+  <circle cx="1510" cy="230" r="110" fill="#1f2d3d"/>
+  <path d="M-2000 900 C-400 760 500 980 1100 860 S2600 800 4000 900 V3000 H-2000 Z" fill="#17222f"/>
+
+  <g fill="#f3ead8">
+    <text x="200" y="330" font-size="150">{{count}}<tspan font-size="60" dx="16">{{unit}}</tspan></text>
+    <text x="200" y="330" font-size="52">{{message}}</text>
+
+    <rect x="200" y="410" width="900" height="16" rx="8" opacity="0.2"/>
+    <svg x="200" y="410" width="900" height="16" viewBox="0 0 100 1" preserveAspectRatio="none">
+      <rect width="{{percent}}" height="1"/>
+    </svg>
+
+    <g font-size="34">
+      <circle cx="210" cy="509" r="8" fill="{{memo1Color}}"/><text x="236" y="521">{{memo1}}</text><text x="1100" y="521" text-anchor="end" opacity="0.6">{{memo1Day}}</text>
+      <circle cx="210" cy="565" r="8" fill="{{memo2Color}}"/><text x="236" y="577">{{memo2}}</text><text x="1100" y="577" text-anchor="end" opacity="0.6">{{memo2Day}}</text>
+      <circle cx="210" cy="621" r="8" fill="{{memo3Color}}"/><text x="236" y="633">{{memo3}}</text><text x="1100" y="633" text-anchor="end" opacity="0.6">{{memo3Day}}</text>
+      <circle cx="210" cy="677" r="8" fill="{{memo4Color}}"/><text x="236" y="689">{{memo4}}</text><text x="1100" y="689" text-anchor="end" opacity="0.6">{{memo4Day}}</text>
+      <circle cx="210" cy="733" r="8" fill="{{memo5Color}}"/><text x="236" y="745">{{memo5}}</text><text x="1100" y="745" text-anchor="end" opacity="0.6">{{memo5Day}}</text>
+      <text x="236" y="801" opacity="0.6">{{memoMore}}</text>
+    </g>
+    <text x="200" y="1000" font-size="22" opacity="0.5">메모 편집 {{shortcut}}</text>
+  </g>
+</svg>
