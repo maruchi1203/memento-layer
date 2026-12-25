@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
+    "test:ts": "node scripts/check-fixtures.ts",
     "tauri": "tauri",
     "app": "node scripts/with-toolchain.mjs tauri dev",
     "app:build": "node scripts/with-toolchain.mjs tauri build"
