@@ -1,6 +1,8 @@
 mod desktop;
+mod mcp;
 mod store;
 
+pub use mcp::run_mcp;
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use std::sync::Mutex;

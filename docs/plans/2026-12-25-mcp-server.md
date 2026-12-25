@@ -214,14 +214,14 @@ Known limit, not fixed here: the panel saves its whole in-memory copy, so a memo
 - Consumes: everything Tasks 2 and 3 produce.
 - Produces: `memento_layer_lib::run_mcp()` and the command `memento-layer.exe --mcp`.
 
-- [ ] **Step 1: Get the user's OK to download, then add the crates.**
+- [x] **Step 1: Get the user's OK to download, then add the crates.**
   - `rmcp = { version = "3.17", features = ["transport-io"] }`. The default features already include `server` and `macros`.
   - `tokio = { version = "1", features = ["rt"] }`
   - `uuid = { version = "1", features = ["v4"] }`
   - `chrono = "0.4"`
   - In `package.json`, move `@modelcontextprotocol/sdk` and `zod` to `devDependencies`. Only the test client uses them now.
 
-- [ ] **Step 2: Write `scripts/try-mcp.ts <exe>`.** It uses the SDK's `Client` and `StdioClientTransport`, starts `<exe> --mcp`, and points `MEMENTO_DATA` at a temp folder. It never touches the real data. Checks, in order:
+- [x] **Step 2: Write `scripts/try-mcp.ts <exe>`.** It uses the SDK's `Client` and `StdioClientTransport`, starts `<exe> --mcp`, and points `MEMENTO_DATA` at a temp folder. It never touches the real data. Checks, in order:
 
 | # | Setup and call | Expected |
 |---|---|---|
@@ -240,11 +240,11 @@ Known limit, not fixed here: the panel saves its whole in-memory copy, so a memo
 
   It prints `12 checks, N failed` and exits 1 when N > 0. Add `"test:mcp": "node scripts/try-mcp.ts"` to `package.json`.
 
-- [ ] **Step 3: Run it against the current debug exe.** Expected: it fails at check 1, because the exe ignores `--mcp`. Close the wallpaper that opens.
+- [x] **Step 3: Run it against the current debug exe.** Expected: it fails at check 1, because the exe ignores `--mcp`. Close the wallpaper that opens.
 
-- [ ] **Step 4: Branch in `main.rs`.** If any argument is `--mcp`, call `run_mcp()`, else `run()`. `run_mcp` builds a current-thread tokio runtime, serves over `rmcp::transport::stdio()` and waits. Errors go to stderr with exit code 1.
+- [x] **Step 4: Branch in `main.rs`.** If any argument is `--mcp`, call `run_mcp()`, else `run()`. `run_mcp` builds a current-thread tokio runtime, serves over `rmcp::transport::stdio()` and waits. Errors go to stderr with exit code 1.
 
-- [ ] **Step 5: Write the tools in `mcp.rs`** with `#[tool_router]` and `#[tool_handler(name = "memento-layer", ...)]`.
+- [x] **Step 5: Write the tools in `mcp.rs`** with `#[tool_router]` and `#[tool_handler(name = "memento-layer", ...)]`.
   - Every call reads the file again, because the panel may have changed it.
   - Results are JSON text. Problems the user should see use `CallToolResult::error`. `Err(McpError)` would hide the message.
   - `get_remaining_time` returns `today`, `end_date`, `target_age`, `months`, `weeks` and `days`. `today` is there so the AI can turn "3월 말" into a date.
@@ -252,14 +252,14 @@ Known limit, not fixed here: the panel saves its whole in-memory copy, so a memo
   - `add_memo` trims the title, treats a missing or empty deadline as none, runs `validate_memo`, and saves with `next_color` and a new UUID.
   - The tool descriptions are in English. The `deadline` description says `YYYY-MM-DD, inclusive`.
 
-- [ ] **Step 6: Run the checks on the debug exe.** Expected: `12 checks, 0 failed`.
+- [x] **Step 6: Run the checks on the debug exe.** Expected: `12 checks, 0 failed`.
 
-- [ ] **Step 7: Run the checks on a release exe.** This settles the open question about the windowless exe.
-  - Build: `node scripts/with-toolchain.mjs tauri build --no-bundle`
+- [x] **Step 7: Run the checks on a release exe.** This settles the open question about the windowless exe.
+  - Build: `npm run app:build -- --no-bundle`
   - Check: `npm run test:mcp -- src-tauri/target/release/memento-layer.exe`
   - Expected: `12 checks, 0 failed`. If only release fails, stop and bring it to the user.
 
-- [ ] **Step 8: Commit** (ask first): `Add an MCP server: memento-layer.exe --mcp`
+- [x] **Step 8: Commit** (ask first): `Add an MCP server and a double-click installer for Claude Desktop`
 
 ---
 
@@ -267,13 +267,16 @@ Known limit, not fixed here: the panel saves its whole in-memory copy, so a memo
 
 **Files:** Modify `docs/specs/2026-12-15-mcp-server.md` (results only).
 
-- [ ] **Step 1: The user adds the server to Claude Desktop** (Settings > Developer > Edit Config) and restarts it. The path must be absolute:
+- [x] **Step 1: The user installs the server in Claude Desktop.** Added on 2026-12-25, because the user asked for an easier way than editing the config by hand.
+  - `npm run mcpb` builds the release exe and packs it with `scripts/make-mcpb.ts` into `src-tauri/target/release/memento-layer.mcpb`.
+  - Double-click the file and choose Install. Claude Desktop keeps its own copy of the exe, so a new build has to be installed again.
+  - If that fails, add it by hand (Settings > Developer > Edit Config) and restart. The path must be absolute:
 
 ```json
 { "mcpServers": { "memento-layer": { "command": "C:\\ProgrammingProjects\\memento-layer\\src-tauri\\target\\release\\memento-layer.exe", "args": ["--mcp"] } } }
 ```
 
-- [ ] **Step 2: With the wallpaper running, ask Claude Desktop to add a memo.** Expected: it appears on the wallpaper within about a second. That proves the server writes the real file.
+- [x] **Step 2: With the wallpaper running, ask Claude Desktop to add a memo.** Expected: it appears on the wallpaper within about a second. That proves the server writes the real file.
 
 - [ ] **Step 3: Quit the wallpaper, then ask for the remaining time.** Expected: it still answers.
 

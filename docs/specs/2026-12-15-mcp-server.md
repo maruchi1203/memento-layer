@@ -70,6 +70,9 @@ config file differs.
   ordinary chats (openai/codex#38162). Gemini desktop is reported to work, but Google's help
   only describes server URLs. Perplexity on Windows is not confirmed.
 
+Claude Desktop also installs the server from `memento-layer.mcpb` (`npm run mcpb`): a zip of the
+exe and a manifest, opened with a double-click. The other clients need the config entry.
+
 Memo titles and the remaining time are sent to the AI vendor when a tool returns them,
 unless the client runs a local model.
 
@@ -82,11 +85,13 @@ unless the client runs a local model.
 ## Check first (before building the tools)
 
 1. Release builds use `windows_subsystem = "windows"` (no console). Confirm a client can
-   still talk to the exe over stdio.
+   still talk to the exe over stdio. Tested 2026-12-25: it can, all 12 checks pass on a release exe.
 2. `%APPDATA%` redirection. Tested 2026-12-25 from Claude Code's shell (same MSIX package as
    Claude Desktop): a folder that Claude's process creates goes to a private copy, but writes
    inside a folder that already exists reach the real file. So the MCP side never creates the
-   data folder. Still to confirm with a server launched by Claude Desktop.
+   data folder. Confirmed the same day with a server launched by
+   Claude Desktop (installed from the .mcpb): the user added and deleted a memo from a chat,
+   and both reached the wallpaper.
 
 ## Dependencies (download needs the user's OK)
 
