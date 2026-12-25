@@ -17,13 +17,17 @@ export type Memo = {
   color: string;
 };
 
+/** What the wallpaper counts the remaining time in. */
+export type TimeUnit = "week" | "day" | "hour";
+
 export type AppData = {
   version: 1;
+  unit: TimeUnit;
   profile: Profile | null;
   memos: Memo[];
 };
 
-export const EMPTY_DATA: AppData = { version: 1, profile: null, memos: [] };
+export const EMPTY_DATA: AppData = { version: 1, unit: "week", profile: null, memos: [] };
 
 /** Tolerates a missing or hand-edited file: anything unusable falls back to empty. */
 export function parseData(json: string | null): AppData {
@@ -32,6 +36,8 @@ export function parseData(json: string | null): AppData {
     const raw = JSON.parse(json);
     return {
       version: 1,
+      // Files from before this setting existed have no unit.
+      unit: raw?.unit === "day" || raw?.unit === "hour" ? raw.unit : "week",
       profile: raw?.profile?.birthDate ? { birthDate: raw.profile.birthDate, targetAge: Number(raw.profile.targetAge) || 80 } : null,
       memos: Array.isArray(raw?.memos) ? raw.memos : [],
     };

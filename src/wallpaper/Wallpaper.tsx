@@ -1,113 +1,94 @@
-// The wallpaper: remaining time as numbers on the left, the life grid on the right.
+// The wallpaper: a desk with the time left on one sticky note, the memos on another,
+// and a notebook where a life is being inked in.
 import { useMemo } from "react";
-import { parseLocalDate, remaining } from "../lib/time";
+import type { AppData, TimeUnit } from "../lib/data";
+import { countIn, livedShare, parseLocalDate, remaining } from "../lib/time";
 import { useDataFile, useNow } from "../shell/useDataFile";
-import { LifeGrid } from "./LifeGrid";
+import { Desk } from "./desk/Desk";
+import { INK, RED_PEN } from "./desk/palette";
+import { Notebook, StickyNote } from "./desk/Paper";
+import { Watch } from "./desk/Watch";
+import { LifeRow } from "./LifeRow";
 import { MemoList } from "./MemoList";
 import { EditOverlay, useEditMode } from "./EditOverlay";
+import "./desk/desk.css";
 
 const fmt = new Intl.NumberFormat("ko-KR");
+const UNIT_LABEL: Record<TimeUnit, string> = { week: "주", day: "일", hour: "시간" };
 
 export function Wallpaper() {
   const data = useDataFile();
   const now = useNow();
   const editing = useEditMode();
-  const profile = data?.profile;
-  // Parse once per birth date, not once per second.
-  const birth = useMemo(
-    () => (profile ? parseLocalDate(profile.birthDate) : null),
-    [profile?.birthDate],
-  );
-
-  if (!data) return <Screen />;
-  if (!profile || !birth) {
-    return (
-      <Screen>
-        <p style={{ opacity: 0.6 }}>
-          트레이 아이콘을 눌러 생년월일을 입력하세요.
-        </p>
-      </Screen>
-    );
-  }
-
-  let left;
-  try {
-    left = remaining(birth, profile.targetAge, now);
-  } catch {
-    // remaining() throws once the target age is reached; the wallpaper must keep drawing.
-    return (
-      <Screen>
-        <p style={{ opacity: 0.6 }}>
-          {profile.targetAge}세를 지났어요. 설정에서 목표 나이를 바꿀 수 있어요.
-        </p>
-      </Screen>
-    );
-  }
-  const seconds = Math.floor((left.end.getTime() - now.getTime()) / 1000);
-
   return (
-    <Screen>
-      <section style={{ flex: "0 0 38%", paddingLeft: "6vw" }}>
-        <div style={{ letterSpacing: "0.4em", fontSize: 13, opacity: 0.45 }}>
-          MEMENTO MORI
-        </div>
-        <div style={{ marginTop: 8, fontSize: 18, opacity: 0.6 }}>
-          {profile.targetAge}세까지 남은 시간
-        </div>
-        <div
-          style={{
-            fontSize: "11vh",
-            fontWeight: 200,
-            lineHeight: 1.05,
-            marginTop: 24,
-          }}
-        >
-          {fmt.format(left.weeks)}
-          <span style={{ fontSize: "0.3em", marginLeft: 8, opacity: 0.6 }}>
-            주
-          </span>
-        </div>
-        <div
-          style={{
-            fontSize: "3.2vh",
-            fontWeight: 300,
-            opacity: 0.75,
-            marginTop: 8,
-          }}
-        >
-          {fmt.format(left.months)}개월 · {fmt.format(left.days)}일
-        </div>
-        <div style={{ fontSize: "2.4vh", marginTop: 40, color: "#ff5a1f" }}>
-          {fmt.format(seconds)}초
-        </div>
-        {/* Hidden while editing: the overlay already says how to leave. */}
-        <div style={{ fontSize: "1.3vh", marginTop: 8, opacity: editing ? 0 : 0.35 }}>
-          Ctrl+Alt+M 으로 메모 편집
-        </div>
-        <MemoList memos={data.memos} now={now} lifeEnd={left.end} />
-      </section>
-      <section style={{ flex: 1, height: "82vh", paddingRight: "5vw" }}>
-        <LifeGrid birth={birth} targetAge={profile.targetAge} now={now} memos={data.memos} />
-      </section>
-      {editing && <EditOverlay data={data} />}
-    </Screen>
-  );
-}
-
-function Screen({ children }: { children?: React.ReactNode }) {
-  return (
-    <main
-      style={{
-        height: "100vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        background: "#0b0b0c",
-        color: "#e8e4dc",
-        fontVariantNumeric: "tabular-nums",
-      }}
-    >
-      {children}
+    <main style={{ height: "100vh", background: "#c3a383", color: INK }}>
+      {/* The whole scene always fits; overflow shows the desk beyond it on other screen shapes. */}
+      <svg
+        viewBox="0 0 1672 941"
+        width="100%"
+        height="100%"
+        style={{ display: "block", overflow: "visible", fontFamily: '"Nanum Pen Script", "Malgun Gothic", cursive' }}
+      >
+        <Desk />
+        <Watch x={1545} y={700} hours={now.getHours()} minutes={now.getMinutes()} />
+        {data && <Papers data={data} now={now} editing={editing} />}
+      </svg>
+      {editing && data && <EditOverlay data={data} />}
     </main>
   );
 }
+
+function Papers({ data, now, editing }: { data: AppData; now: Date; editing: boolean }) {
+  const profile = data.profile;
+  // Parse once per birth date, not once per second.
+  const birth = useMemo(() => (profile ? parseLocalDate(profile.birthDate) : null), [profile?.birthDate]);
+  const life = profile && birth ? lifeAt(birth, profile.targetAge, now) : null;
+
+  return (
+    <>
+      <StickyNote x={215} y={190} size={270} tilt={-3} color="#f6dc7a" shade="#e6c658">
+        {!profile ? (
+          <Message>트레이 아이콘을 눌러 생년월일을 입력하세요.</Message>
+        ) : !life ? (
+          <Message>{profile.targetAge}세를 지났어요. 설정에서 목표 나이를 바꿀 수 있어요.</Message>
+        ) : (
+          <TimeLeft age={profile.targetAge} count={countIn(data.unit, life.left, now)} unit={data.unit} />
+        )}
+      </StickyNote>
+      <StickyNote x={240} y={510} size={270} tilt={2.5} color="#bfd9c4" shade="#a5c7ac">
+        <MemoList memos={data.memos} now={now} />
+        {/* Hidden while editing: the overlay already says how to leave. */}
+        <div style={{ marginTop: "auto", textAlign: "right", fontSize: 21, opacity: editing ? 0 : 0.5 }}>Ctrl+Alt+M 으로 편집</div>
+      </StickyNote>
+      <Notebook x={595} y={285} w={810} h={445} tilt={-1}>
+        <g transform="translate(43 345)">
+          <LifeRow percent={life ? Math.floor(life.share * 1000) / 10 : profile ? 100 : 0} />
+        </g>
+      </Notebook>
+    </>
+  );
+}
+
+/** `null` once the target age is reached: remaining() throws then, and the wallpaper must keep drawing. */
+function lifeAt(birth: Date, targetAge: number, now: Date) {
+  try {
+    const left = remaining(birth, targetAge, now);
+    return { left, share: livedShare(birth, left.end, now) };
+  } catch {
+    return null;
+  }
+}
+
+function TimeLeft({ age, count, unit }: { age: number; count: number; unit: TimeUnit }) {
+  const text = fmt.format(count);
+  return (
+    <div style={{ textAlign: "center", whiteSpace: "nowrap" }}>
+      <div style={{ fontSize: 30 }}>{age}세까지</div>
+      {/* Hours need six digits, so longer numbers are written smaller. */}
+      <div style={{ fontSize: text.length > 5 ? 84 : 112, lineHeight: "112px", color: RED_PEN }}>{text}</div>
+      <div style={{ fontSize: 38, lineHeight: 1 }}>{UNIT_LABEL[unit]}</div>
+    </div>
+  );
+}
+
+const Message = ({ children }: { children: React.ReactNode }) => <div style={{ fontSize: 30, lineHeight: 1.25, wordBreak: "keep-all" }}>{children}</div>;

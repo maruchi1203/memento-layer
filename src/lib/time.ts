@@ -58,3 +58,18 @@ export function remaining(
     days: remainingDays,
   };
 }
+
+const MS_PER_HOUR = 3_600_000;
+
+/** The remaining time as one whole number, rounded down like `remaining`. */
+export function countIn(unit: "week" | "day" | "hour", left: Remaining, now: Date): number {
+  if (unit === "week") return left.weeks;
+  if (unit === "day") return left.days;
+  return Math.floor((left.end.getTime() - now.getTime()) / MS_PER_HOUR);
+}
+
+/** Share of the whole span from birth to `end` that is already gone, 0 to 1. */
+export function livedShare(birth: Date, end: Date, now: Date): number {
+  const share = (now.getTime() - birth.getTime()) / (end.getTime() - birth.getTime());
+  return Math.min(1, Math.max(0, share));
+}

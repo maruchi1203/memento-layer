@@ -2,13 +2,20 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { remaining, parseLocalDate } from "../lib/time";
+import type { TimeUnit } from "../lib/data";
+import { countIn, remaining, parseLocalDate } from "../lib/time";
 import { saveData, useDataFile } from "../shell/useDataFile";
 import { validateProfile } from "./validate";
 import { MemoSection } from "./MemoSection";
 import { button, card, h2, input, page, row } from "./styles";
 
 const fmt = new Intl.NumberFormat("ko-KR");
+
+const UNITS: { unit: TimeUnit; label: string }[] = [
+  { unit: "week", label: "주" },
+  { unit: "day", label: "일" },
+  { unit: "hour", label: "시간" },
+];
 
 export function Panel() {
   const data = useDataFile();
@@ -28,7 +35,8 @@ export function Panel() {
   }, [data?.profile?.birthDate, data?.profile?.targetAge]);
 
   const error = validateProfile(birthDate, targetAge, new Date());
-  const preview = error ? null : previewWeeks(birthDate, targetAge);
+  const unit = data?.unit ?? "week";
+  const preview = error ? null : previewCount(birthDate, targetAge, unit);
 
   async function save() {
     if (!data || error) return;
@@ -52,10 +60,28 @@ export function Panel() {
           세까지
         </label>
         <p style={{ minHeight: 20, margin: "12px 0", color: error ? "#ff7a5c" : "rgba(232,228,220,0.6)" }}>
-          {error ?? (preview !== null ? `남은 시간 ${fmt.format(preview)}주` : "")}
+          {error ?? (preview !== null ? `남은 시간 ${fmt.format(preview)}${UNITS.find((u) => u.unit === unit)!.label}` : "")}
         </p>
         <button onClick={save} disabled={!data || !!error} style={button}>저장</button>
         <span style={{ marginLeft: 12, opacity: 0.6 }}>{status}</span>
+      </section>
+
+      <section style={card}>
+        <h2 style={h2}>남은 시간 표시</h2>
+        {/* Saved on click: there is nothing to get wrong, so no save button. */}
+        <div role="group" aria-label="남은 시간 단위" style={{ display: "flex", gap: 8 }}>
+          {UNITS.map((u) => (
+            <button
+              key={u.unit}
+              aria-pressed={u.unit === unit}
+              disabled={!data}
+              onClick={() => data && saveData({ ...data, unit: u.unit })}
+              style={u.unit === unit ? button : { ...button, background: "#2a2a2e", color: "#e8e4dc" }}
+            >
+              {u.label}
+            </button>
+          ))}
+        </div>
       </section>
 
       <section style={card}>
@@ -68,9 +94,10 @@ export function Panel() {
   );
 }
 
-function previewWeeks(birthDate: string, targetAge: number): number | null {
+function previewCount(birthDate: string, targetAge: number, unit: TimeUnit): number | null {
+  const now = new Date();
   try {
-    return remaining(parseLocalDate(birthDate), targetAge, new Date()).weeks;
+    return countIn(unit, remaining(parseLocalDate(birthDate), targetAge, now), now);
   } catch {
     return null;
   }

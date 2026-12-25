@@ -24,7 +24,7 @@ export function MemoSection({ data, styles }: Props) {
     const memo: Memo = { id: crypto.randomUUID(), title: title.trim(), color };
     if (end !== "") {
       // Only the deadline is asked for. The memo runs from the day it is written,
-      // so the grid can still show how much of the remaining time it takes up.
+      // so the panel can still show how much of the remaining time it takes up.
       memo.start = todayString();
       memo.end = end;
     }
@@ -32,7 +32,7 @@ export function MemoSection({ data, styles }: Props) {
     setTitle("");
     setEnd("");
     setTouched(false);
-    // Next memo gets the next color, so neighbours on the grid stay distinguishable.
+    // Next memo gets the next color, so neighbours in the list stay distinguishable.
     setColor(MEMO_COLORS[(MEMO_COLORS.indexOf(color) + 1) % MEMO_COLORS.length]);
   }
 
