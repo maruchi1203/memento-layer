@@ -125,12 +125,12 @@ Known limit, not fixed here: the panel saves its whole in-memory copy, so a memo
   - `fn read(path: &Path) -> Result<AppData, String>`
   - `fn write_text(path: &Path, json: &str) -> Result<(), String>`
 
-- [ ] **Step 1: Get the user's OK to download** `chrono` 0.4, then create the crate.
+- [x] **Step 1: Get the user's OK to download** `chrono` 0.4, then create the crate.
   - Its dependencies are `serde` (derive), `serde_json`, `chrono` and `dirs` 7.
   - In `src-tauri/Cargo.toml`, add `[workspace] members = ["memento-core"]` and the dependency `memento-core = { path = "memento-core" }`.
   - Add `"test:rust": "node scripts/with-toolchain.mjs cargo test --manifest-path src-tauri/Cargo.toml -p memento-core"` to `package.json`.
 
-- [ ] **Step 2: Write failing tests in `data.rs`.** Each uses its own folder under `std::env::temp_dir()`.
+- [x] **Step 2: Write failing tests in `data.rs`.** Each uses its own folder under `std::env::temp_dir()`.
 
 ```rust
 #[test] fn missing_folder_is_an_error_and_is_not_created() {
@@ -150,24 +150,24 @@ Known limit, not fixed here: the panel saves its whole in-memory copy, so a memo
 }
 ```
 
-- [ ] **Step 3: Run `npm run test:rust`.** Expected: it does not compile, because the functions do not exist yet.
+- [x] **Step 3: Run `npm run test:rust`.** Expected: it does not compile, because the functions do not exist yet.
 
-- [ ] **Step 4: Implement.**
+- [x] **Step 4: Implement.**
   - `data_path` uses `MEMENTO_DATA`, else `dirs::data_dir()` + `com.mementolayer.app\data.json`. It does not read the `APPDATA` variable, because some AI clients launch servers with a reduced environment.
   - `read` with no folder returns `"데이터 폴더가 없어요. Memento Layer 앱을 먼저 실행해서 생년월일을 저장해 주세요."`
   - `read` with a damaged file returns `"data.json을 읽을 수 없어요: {reason}"`.
   - `write_text` writes `data.json.<process id>.tmp`, then renames it. It never creates a folder. A comment there explains the MSIX redirect.
 
-- [ ] **Step 5: Run `npm run test:rust`.** Expected: 4 passed.
+- [x] **Step 5: Run `npm run test:rust`.** Expected: 4 passed.
 
-- [ ] **Step 6: Switch `store.rs` to the core.**
+- [x] **Step 6: Switch `store.rs` to the core.**
   - `store::data_path(app)` is replaced by `memento_core::data::data_path()`, including its use in `lib.rs`.
   - `save_data` keeps its JSON check and `create_dir_all`, then calls `write_text`. Only the app may create the folder.
   - Fix the comments that still mention `mcp/server.ts` and `mcp/store.ts`.
 
-- [ ] **Step 7: Check the app.** Run `npm run app` in the user's terminal, add a memo in the panel, and confirm it appears on the wallpaper.
+- [x] **Step 7: Check the app.** Run `npm run app` in the user's terminal, add a memo in the panel, and confirm it appears on the wallpaper.
 
-- [ ] **Step 8: Commit** (ask first): `Move data file access into memento-core`
+- [x] **Step 8: Commit** (ask first): `Move data file access into memento-core`
 
 ---
 

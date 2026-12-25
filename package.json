@@ -8,6 +8,7 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "test:ts": "node scripts/check-fixtures.ts",
+    "test:rust": "node scripts/with-toolchain.mjs cargo test --manifest-path src-tauri/Cargo.toml -p memento-core",
     "tauri": "tauri",
     "app": "node scripts/with-toolchain.mjs tauri dev",
     "app:build": "node scripts/with-toolchain.mjs tauri build"

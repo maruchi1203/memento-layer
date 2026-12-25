@@ -155,7 +155,7 @@ pub fn run() {
                 .build(app)?;
 
             // First run: nothing to count down from yet, so ask for a birth date.
-            if !store::data_path(&handle).exists() {
+            if !memento_core::data::data_path().is_ok_and(|p| p.exists()) {
                 show_panel(&handle);
             }
             Ok(())

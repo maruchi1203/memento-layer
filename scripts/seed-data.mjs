@@ -10,7 +10,7 @@ if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate ?? "")) {
   process.exit(1);
 }
 
-// Same path Tauri uses: %APPDATA%\<identifier>\data.json (see src-tauri/src/store.rs).
+// Same path Tauri uses: %APPDATA%\<identifier>\data.json (see src-tauri/memento-core/src/data.rs).
 const dir = process.env.MEMENTO_DATA ? null : join(process.env.APPDATA, "com.mementolayer.app");
 const file = process.env.MEMENTO_DATA ?? join(dir, "data.json");
 if (dir) mkdirSync(dir, { recursive: true });
