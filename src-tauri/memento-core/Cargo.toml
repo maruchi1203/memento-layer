@@ -3,6 +3,7 @@ name = "memento-core"
 version = "0.1.0"
 description = "Data file and life math shared by the wallpaper app and its MCP server. No Tauri in here."
 edition = "2024"
+license = "MIT"
 
 [dependencies]
 chrono = "0.4"
