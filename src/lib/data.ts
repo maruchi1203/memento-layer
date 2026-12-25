@@ -1,6 +1,8 @@
 // Shape of data.json, the one file shared by the wallpaper, the panel and the MCP server.
 // Rust never looks inside it, so this file is the single source of truth for the format.
 
+import { DEFAULT_SHORTCUT } from "./shortcut.ts";
+
 export type Profile = {
   /** "YYYY-MM-DD", parsed with parseLocalDate. */
   birthDate: string;
@@ -19,15 +21,20 @@ export type Memo = {
 
 /** What the wallpaper counts the remaining time in. */
 export type TimeUnit = "week" | "day" | "hour";
+export const UNIT_LABEL: Record<TimeUnit, string> = { week: "주", day: "일", hour: "시간" };
 
 export type AppData = {
   version: 1;
   unit: TimeUnit;
+  /** A theme's id. src/themes falls back to the default for one it doesn't know. */
+  theme: string;
+  /** Opens and closes edit mode, e.g. "Ctrl+Alt+KeyM". Rust reads it at startup. */
+  shortcut: string;
   profile: Profile | null;
   memos: Memo[];
 };
 
-export const EMPTY_DATA: AppData = { version: 1, unit: "week", profile: null, memos: [] };
+export const EMPTY_DATA: AppData = { version: 1, unit: "week", theme: "desk", shortcut: DEFAULT_SHORTCUT, profile: null, memos: [] };
 
 /** Tolerates a missing or hand-edited file: anything unusable falls back to empty. */
 export function parseData(json: string | null): AppData {
@@ -36,8 +43,10 @@ export function parseData(json: string | null): AppData {
     const raw = JSON.parse(json);
     return {
       version: 1,
-      // Files from before this setting existed have no unit.
+      // Files from before these settings existed have none of them.
       unit: raw?.unit === "day" || raw?.unit === "hour" ? raw.unit : "week",
+      theme: typeof raw?.theme === "string" ? raw.theme : "desk",
+      shortcut: typeof raw?.shortcut === "string" ? raw.shortcut : DEFAULT_SHORTCUT,
       profile: raw?.profile?.birthDate ? { birthDate: raw.profile.birthDate, targetAge: Number(raw.profile.targetAge) || 80 } : null,
       memos: Array.isArray(raw?.memos) ? raw.memos : [],
     };

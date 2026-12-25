@@ -3,6 +3,7 @@
 //! The app passes the JSON through as text; its shape is defined in src/lib/data.ts.
 
 use memento_core::data::{data_path, write_text};
+use memento_core::themes::{fingerprint, themes_folder};
 use std::fs;
 use std::path::Path;
 use std::time::{Duration, SystemTime};
@@ -30,7 +31,7 @@ pub fn save_data(app: AppHandle, json: String) -> Result<(), String> {
     Ok(())
 }
 
-/// Polls the file's mtime so edits made by the MCP server show up on the wallpaper.
+/// Polls for edits made outside the app: data.json by the MCP server, themes by the user.
 pub fn watch(app: AppHandle) {
     std::thread::spawn(move || {
         let path = match data_path() {
@@ -39,12 +40,19 @@ pub fn watch(app: AppHandle) {
         };
         let mtime = |p: &Path| fs::metadata(p).and_then(|m| m.modified()).ok();
         let mut last: Option<SystemTime> = mtime(&path);
+        let themes = || themes_folder().map(|dir| fingerprint(&dir)).unwrap_or_default();
+        let mut last_themes = themes();
         loop {
             std::thread::sleep(Duration::from_secs(1));
             let now = mtime(&path);
             if now != last {
                 last = now;
                 let _ = app.emit("data-changed", ());
+            }
+            let now_themes = themes();
+            if now_themes != last_themes {
+                last_themes = now_themes;
+                let _ = app.emit("themes-changed", ());
             }
         }
     });

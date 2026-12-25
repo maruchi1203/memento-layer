@@ -1783,7 +1783,9 @@ name = "memento-layer"
 version = "0.1.0"
 dependencies = [
  "chrono",
+ "gtk",
  "memento-core",
+ "objc2-app-kit",
  "rmcp",
  "serde",
  "serde_json",

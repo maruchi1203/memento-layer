@@ -51,14 +51,15 @@ pub struct Memo {
     pub extra: Map<String, Value>,
 }
 
-/// MEMENTO_DATA if set, else %APPDATA%\com.mementolayer.app\data.json.
-/// Asks Windows for the folder instead of reading the APPDATA variable, because
+/// MEMENTO_DATA if set, else com.mementolayer.app/data.json in the user's data folder:
+/// %APPDATA%, ~/Library/Application Support or ~/.local/share.
+/// Asks the system for the folder instead of reading the APPDATA variable, because
 /// some AI clients start their servers with a reduced environment.
 pub fn data_path() -> Result<PathBuf, String> {
     if let Some(p) = std::env::var_os("MEMENTO_DATA") {
         return Ok(p.into());
     }
-    let dir = dirs::data_dir().ok_or("AppData 폴더를 찾을 수 없어요.")?;
+    let dir = dirs::data_dir().ok_or("데이터 폴더를 찾을 수 없어요.")?;
     Ok(dir.join("com.mementolayer.app").join("data.json"))
 }
 

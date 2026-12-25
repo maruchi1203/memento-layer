@@ -11,7 +11,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { getDefaultEnvironment, StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { parseLocalDate, remaining } from "../src/lib/time.ts";
 
-const exe = resolve(process.argv[2] ?? "src-tauri/target/debug/memento-layer.exe");
+const exe = resolve(process.argv[2] ?? `src-tauri/target/debug/memento-layer${process.platform === "win32" ? ".exe" : ""}`);
 if (!existsSync(exe)) {
   console.error(`not found: ${exe}`);
   process.exit(1);

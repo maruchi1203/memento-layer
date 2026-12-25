@@ -1,13 +1,15 @@
 mod desktop;
 mod mcp;
+mod shortcut;
 mod store;
+mod themes;
 
 pub use mcp::run_mcp;
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use std::sync::Mutex;
 use tauri::{AppHandle, Emitter, Manager, WindowEvent};
-use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
+use tauri_plugin_global_shortcut::ShortcutState;
 
 fn show_panel(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("panel") {
@@ -24,8 +26,7 @@ fn attach_wallpaper(app: &AppHandle) -> Result<&'static str, String> {
     let result = app
         .get_webview_window("wallpaper")
         .ok_or_else(|| "no wallpaper window".to_string())
-        .and_then(|w| w.hwnd().map_err(|e| e.to_string()))
-        .and_then(|hwnd| desktop::attach(hwnd.0 as isize));
+        .and_then(|w| desktop::attach(&w));
     let text = match &result {
         Ok(mode) => mode.to_string(),
         Err(e) => format!("failed: {e}"),
@@ -44,28 +45,24 @@ fn reattach(app: AppHandle) -> Result<String, String> {
 #[derive(serde::Serialize)]
 struct AttachInfo {
     mode: String,
-    build: String,
+    os: String,
 }
 
 #[tauri::command]
 fn attach_info(app: AppHandle) -> AttachInfo {
     AttachInfo {
         mode: app.state::<AttachStatus>().0.lock().unwrap().clone(),
-        build: desktop::windows_build(),
+        os: desktop::os_version(),
     }
 }
 
 /// Whether the wallpaper is pulled out from behind the icons for editing.
 struct EditMode(Mutex<bool>);
 
-/// Ctrl+Alt+M. Win+Alt combos are avoided: Game Bar owns several of them.
-const EDIT_SHORTCUT: (Modifiers, Code) = (Modifiers::CONTROL.union(Modifiers::ALT), Code::KeyM);
-
 fn set_edit_mode(app: &AppHandle, on: bool) -> Result<(), String> {
     let w = app.get_webview_window("wallpaper").ok_or("no wallpaper window")?;
     if on {
-        let hwnd = w.hwnd().map_err(|e| e.to_string())?;
-        desktop::detach(hwnd.0 as isize)?;
+        desktop::detach(&w)?;
         let _ = w.set_focus();
     } else {
         attach_wallpaper(app)?;
@@ -99,14 +96,22 @@ fn quit(app: &AppHandle) {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // Native Wayland can't put a window under the others (see desktop/linux.rs).
+    #[cfg(target_os = "linux")]
+    if std::env::var_os("GDK_BACKEND").is_none() {
+        // Safe here: no other thread has started yet.
+        unsafe { std::env::set_var("GDK_BACKEND", "x11") };
+    }
+
     tauri::Builder::default()
         .manage(AttachStatus(Mutex::new("not attached yet".into())))
         .manage(EditMode(Mutex::new(false)))
+        .manage(shortcut::EditShortcut(Mutex::new(None)))
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
-                .with_handler(|app, shortcut, event| {
-                    let (mods, key) = EDIT_SHORTCUT;
-                    if shortcut.matches(mods, key) && event.state() == ShortcutState::Pressed {
+                .with_handler(|app, _, event| {
+                    // Only one shortcut is ever registered.
+                    if event.state() == ShortcutState::Pressed {
                         toggle_edit_mode(app);
                     }
                 })
@@ -115,23 +120,27 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             store::load_data,
             store::save_data,
+            themes::list_themes,
+            themes::open_themes_folder,
+            shortcut::set_shortcut,
+            shortcut::shortcut_works,
             reattach,
             attach_info,
             edit_mode,
             is_edit_mode
         ])
         .setup(|app| {
+            // A wallpaper has no place in the Dock or in Cmd+Tab.
+            #[cfg(target_os = "macos")]
+            app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+
             let handle = app.handle().clone();
             let _ = attach_wallpaper(&handle);
             store::watch(handle.clone());
-            let (mods, key) = EDIT_SHORTCUT;
-            if let Err(e) = app.global_shortcut().register(Shortcut::new(Some(mods), key)) {
-                // Another app may own the combo; the tray menu still works.
-                eprintln!("[memento] could not register Ctrl+Alt+M: {e}");
-            }
+            shortcut::register_saved(&handle);
 
-            let open = MenuItem::with_id(app, "open", "메모 · 설정 열기", true, None::<&str>)?;
-            let edit = MenuItem::with_id(app, "edit", "바탕화면에서 편집 (Ctrl+Alt+M)", true, None::<&str>)?;
+            let open = MenuItem::with_id(app, "open", "설정 열기", true, None::<&str>)?;
+            let edit = MenuItem::with_id(app, "edit", "바탕화면에서 메모 편집", true, None::<&str>)?;
             let again = MenuItem::with_id(app, "reattach", "바탕화면에 다시 붙이기", true, None::<&str>)?;
             let exit = MenuItem::with_id(app, "quit", "종료", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&open, &edit, &again, &exit])?;

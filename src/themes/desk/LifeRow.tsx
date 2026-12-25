@@ -1,8 +1,8 @@
 // A life from crawling to the cane, inked in from the left like a loading bar.
 import { memo } from "react";
-import { random, stroke } from "./desk/doodle";
-import { INK, PAPER, RED_PEN } from "./desk/palette";
-import { PEOPLE, PEOPLE_WIDTH } from "./desk/people";
+import { random, stroke } from "./doodle";
+import { INK, PAPER, RED_PEN } from "./palette";
+import { PEOPLE, PEOPLE_WIDTH } from "./people";
 
 const TOP = -260;
 const GROUND = stroke(-10, 4, PEOPLE_WIDTH + 10, 4, random(9), 1.5);
