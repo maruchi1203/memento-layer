@@ -179,30 +179,30 @@ Known limit, not fixed here: the panel saves its whole in-memory copy, so a memo
 - Consumes: `Memo` from Task 2 and `fixtures/cases.json` from Task 1.
 - Produces, in `memento_core::life`:
   - `struct Remaining { end: DateTime<Local>, months: i32, weeks: i64, days: i64 }`
-  - `fn parse_local_date(s: &str) -> Option<DateTime<Local>>`
-  - `fn remaining(birth: DateTime<Local>, target_age: i32, now: DateTime<Local>) -> Option<Remaining>`. `None` replaces the TS `RangeError`.
+  - `fn parse_date(s: &str) -> Option<NaiveDate>`
+  - `fn remaining(birth: NaiveDate, target_age: i32, now: DateTime<Local>) -> Option<Remaining>`. `None` replaces the TS `RangeError`.
   - `fn memo_weeks_ahead(memo: &Memo, now: DateTime<Local>, life_end: DateTime<Local>) -> i64`
   - `fn memo_share(memo: &Memo, now: DateTime<Local>, life_end: DateTime<Local>) -> f64`
   - `fn validate_memo(title: &str, end: &str, today: &str) -> Result<(), String>`
   - `fn next_color(memos: &[Memo]) -> &'static str`
 
-- [ ] **Step 1: Write `tests/fixtures.rs`.**
+- [x] **Step 1: Write `tests/fixtures.rs`.**
   - It loads the JSON with `include_str!("../../../fixtures/cases.json")`.
   - It has three tests: `remaining_matches_ts`, `memo_matches_ts` and `validate_memo_matches_ts`. Each assert message includes the case name.
   - It uses the same `1e-9` tolerance for shares.
   - A fourth test, `next_color_cycles`, checks: no memos gives `#4f8cff`, a last color of `#4f8cff` gives `#3ecf8e`, `#5ad1e6` gives `#4f8cff`, and an unknown color gives `#4f8cff`.
 
-- [ ] **Step 2: Run `npm run test:rust`.** Expected: it does not compile.
+- [x] **Step 2: Run `npm run test:rust`.** Expected: it does not compile.
 
-- [ ] **Step 3: Implement everything except `remaining`,** which stays as `todo!()` with one `TODO(human)`. The memo end date is inclusive, as in `memoRange`.
+- [x] **Step 3: Implement everything except `remaining`,** which stays as `todo!()` with one `TODO(human)`. The memo end date is inclusive, as in `memoRange`.
 
-- [ ] **Step 4: The user ports `remaining()` to Rust.** They wrote the TS version. The two traps to explain first:
+- [x] **Step 4: Port `remaining()` to Rust.** The user wrote the TS version and asked Claude to write this one. The two traps:
   - `with_year()` returns `None` for Feb 29 in an ordinary year, where JS rolls over to Mar 1.
   - Months are calendar months rounded down, so the day and the clock time both count.
 
-- [ ] **Step 5: Run `npm run test:rust` and `npm run test:ts`.** Expected: 8 passed, and `20 cases, 0 failed`.
+- [x] **Step 5: Run `npm run test:rust` and `npm run test:ts`.** Expected: 8 passed, and `20 cases, 0 failed`.
 
-- [ ] **Step 6: Commit** (ask first): `Port the time and memo math to Rust, checked by shared fixtures`
+- [x] **Step 6: Commit** (ask first): `Port the time and memo math to Rust, checked by shared fixtures`
 
 ---
 

@@ -2,3 +2,4 @@
 //! build in seconds and start without a window system.
 
 pub mod data;
+pub mod life;
