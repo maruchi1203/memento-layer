@@ -1,0 +1,44 @@
+# Pushing a tag such as v0.1.0 builds the Windows installer and the Claude Desktop extension
+# and puts them in a draft release. Nobody sees the draft until it is published by hand.
+# Mac and Linux come later: nobody has tried the wallpaper on a real desktop there yet.
+name: release
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: The tag must match the app's version
+        run: |
+          version=$(node -p 'require("./src-tauri/tauri.conf.json").version')
+          [ "$GITHUB_REF_NAME" = "v$version" ] || { echo "::error::tag is $GITHUB_REF_NAME, app is $version"; exit 1; }
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - run: npm ci
+      - run: npm run test:ts
+      - run: npm run test:rust
+      - run: npm run app:build
+      - run: node scripts/make-mcpb.ts
+      - run: npm run test:mcp -- src-tauri/target/release/memento-layer.exe
+      - name: Collect the files
+        run: |
+          mkdir release && cd src-tauri/target/release
+          cp bundle/nsis/*-setup.exe "$GITHUB_WORKSPACE/release/memento-layer-$VERSION-setup.exe"
+          cp memento-layer.mcpb "$GITHUB_WORKSPACE/release/memento-layer-$VERSION.mcpb"
+          cd "$GITHUB_WORKSPACE/release" && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: Make a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" release/* --draft --title "Memento Layer $VERSION" --notes-file .github/release-notes.md

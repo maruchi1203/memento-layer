@@ -9,6 +9,7 @@ import { saveData, useDataFile } from "../shell/useDataFile";
 import { THEMES, findTheme } from "../themes";
 import { useFolderThemes } from "../themes/folder";
 import { validateProfile } from "./validate";
+import { AutostartField } from "./AutostartField";
 import { ShortcutField } from "./ShortcutField";
 import { COLOR, button, card, h2, input, page, quietButton, row } from "./styles";
 import "./scroll.css";
@@ -84,6 +85,11 @@ export function Panel() {
       <section style={card}>
         <h2 style={h2}>메모</h2>
         <ShortcutField value={data?.shortcut ?? DEFAULT_SHORTCUT} onChange={async (shortcut) => { if (data) await saveData({ ...data, shortcut }); }} />
+      </section>
+
+      <section style={card}>
+        <h2 style={h2}>시작</h2>
+        <AutostartField onChange={async (autostart) => { if (data) await saveData({ ...data, autostart }); }} />
       </section>
 
       <Diagnostics />

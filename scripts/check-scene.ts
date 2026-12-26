@@ -65,3 +65,9 @@ assert.equal(platformOf("Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edg/140"), "w
 assert.equal(scene({ shortcut: "Ctrl+KeyK" }).shortcut, "Ctrl+K");
 
 console.log("shortcut: ok");
+
+// Autostart is on unless the user turned it off, also in files from before it existed
+assert.equal(parseData("{}").autostart, true);
+assert.equal(parseData('{"autostart":false}').autostart, false);
+
+console.log("autostart: ok");

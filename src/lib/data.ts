@@ -1,5 +1,5 @@
 // Shape of data.json, the one file shared by the wallpaper, the panel and the MCP server.
-// Rust never looks inside it, so this file is the single source of truth for the format.
+// This file is the reference for the format. Rust reads some of it (memento-core/src/data.rs).
 
 import { DEFAULT_SHORTCUT } from "./shortcut.ts";
 
@@ -30,11 +30,13 @@ export type AppData = {
   theme: string;
   /** Opens and closes edit mode, e.g. "Ctrl+Alt+KeyM". Rust reads it at startup. */
   shortcut: string;
+  /** The user's choice. Rust reads it at startup (src-tauri/src/autostart.rs). */
+  autostart: boolean;
   profile: Profile | null;
   memos: Memo[];
 };
 
-export const EMPTY_DATA: AppData = { version: 1, unit: "week", theme: "desk", shortcut: DEFAULT_SHORTCUT, profile: null, memos: [] };
+export const EMPTY_DATA: AppData = { version: 1, unit: "week", theme: "desk", shortcut: DEFAULT_SHORTCUT, autostart: true, profile: null, memos: [] };
 
 /** Tolerates a missing or hand-edited file: anything unusable falls back to empty. */
 export function parseData(json: string | null): AppData {
@@ -47,6 +49,7 @@ export function parseData(json: string | null): AppData {
       unit: raw?.unit === "day" || raw?.unit === "hour" ? raw.unit : "week",
       theme: typeof raw?.theme === "string" ? raw.theme : "desk",
       shortcut: typeof raw?.shortcut === "string" ? raw.shortcut : DEFAULT_SHORTCUT,
+      autostart: raw?.autostart !== false,
       profile: raw?.profile?.birthDate ? { birthDate: raw.profile.birthDate, targetAge: Number(raw.profile.targetAge) || 80 } : null,
       memos: Array.isArray(raw?.memos) ? raw.memos : [],
     };
