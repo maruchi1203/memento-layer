@@ -1,3 +1,4 @@
+mod autostart;
 mod desktop;
 mod mcp;
 mod shortcut;
@@ -10,6 +11,24 @@ use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent}
 use std::sync::Mutex;
 use tauri::{AppHandle, Emitter, Manager, WindowEvent};
 use tauri_plugin_global_shortcut::ShortcutState;
+
+/// At login the desktop may not be ready for a wallpaper yet, so a failed start is retried.
+fn attach_when_ready(app: AppHandle) {
+    std::thread::spawn(move || {
+        for _ in 0..30 {
+            std::thread::sleep(std::time::Duration::from_secs(1));
+            let (tx, rx) = std::sync::mpsc::channel();
+            let handle = app.clone();
+            // Windows may only be touched from the main thread.
+            let _ = app.run_on_main_thread(move || {
+                let _ = tx.send(attach_wallpaper(&handle).is_ok());
+            });
+            if rx.recv().unwrap_or(true) {
+                return;
+            }
+        }
+    });
+}
 
 fn show_panel(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("panel") {
@@ -103,7 +122,14 @@ pub fn run() {
         unsafe { std::env::set_var("GDK_BACKEND", "x11") };
     }
 
-    tauri::Builder::default()
+    let mut builder = tauri::Builder::default();
+    // Starting the app again opens the settings of the one that is running. It must be the
+    // first plugin. Not in development, or `npm run app` would quit while the installed app runs.
+    if !cfg!(debug_assertions) {
+        builder = builder.plugin(tauri_plugin_single_instance::init(|app, _, _| show_panel(app)));
+    }
+
+    builder
         .manage(AttachStatus(Mutex::new("not attached yet".into())))
         .manage(EditMode(Mutex::new(false)))
         .manage(shortcut::EditShortcut(Mutex::new(None)))
@@ -117,6 +143,7 @@ pub fn run() {
                 })
                 .build(),
         )
+        .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, None))
         .invoke_handler(tauri::generate_handler![
             store::load_data,
             store::save_data,
@@ -124,6 +151,8 @@ pub fn run() {
             themes::open_themes_folder,
             shortcut::set_shortcut,
             shortcut::shortcut_works,
+            autostart::autostart_enabled,
+            autostart::set_autostart,
             reattach,
             attach_info,
             edit_mode,
@@ -135,7 +164,10 @@ pub fn run() {
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
 
             let handle = app.handle().clone();
-            let _ = attach_wallpaper(&handle);
+            if attach_wallpaper(&handle).is_err() {
+                attach_when_ready(handle.clone());
+            }
+            autostart::restore(&handle);
             store::watch(handle.clone());
             shortcut::register_saved(&handle);
 

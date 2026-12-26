@@ -40,6 +40,10 @@
   },
   "bundle": {
     "active": true,
+    "publisher": "maruchi1203",
+    "license": "MIT",
+    "homepage": "https://github.com/maruchi1203/memento-layer",
+    "shortDescription": "남은 시간을 보여주는 바탕화면",
     "targets": "all",
     "icon": [
       "icons/32x32.png",
