@@ -32,26 +32,32 @@ A memento mori live wallpaper that shows how much of your life is left, behind y
 
 Linux에서는 데스크톱 환경에 따라 배경이 아이콘을 가릴 수 있습니다. Wayland에서는 단축키가 동작하지 않을 수 있으며, 그때는 트레이 메뉴로 메모를 편집합니다.
 
-## 실행하기
+## 설치하기 (Windows)
 
-아직 설치 파일이 없어서 직접 빌드해야 합니다.
-[Node.js 24](https://nodejs.org)와 [Tauri 준비물](https://v2.tauri.app/start/prerequisites/)(Rust와 운영체제별 도구)이 필요합니다.
+1. [Releases](https://github.com/maruchi1203/memento-layer/releases)에서 `setup.exe`로 끝나는 파일을 내려받아 실행합니다. 관리자 권한은 필요 없습니다.
+2. "Windows의 PC 보호" 창이 뜨면 **추가 정보 → 실행**을 누릅니다. 유료 인증서로 서명하지 않은 앱이라 나오는 창입니다. 스마트 앱 컨트롤이 켜진 PC에서는 막힐 수 있습니다.
+3. 처음 켜면 설정 창이 열립니다. 생년월일과 목표 나이를 넣습니다. 그다음부터는 트레이 아이콘에서 엽니다.
+
+컴퓨터를 켜면 자동으로 시작하고, 설정 창에서 끌 수 있습니다.
+지울 때 "앱 데이터 삭제"를 고르면 메모와 직접 만든 테마도 함께 지워집니다.
+
+## 직접 빌드하기
+
+[Node.js 24](https://nodejs.org)와 [Tauri 준비물](https://v2.tauri.app/start/prerequisites/)(Rust와 운영체제별 도구)이 필요합니다. Mac과 Linux는 지금 이 방법만 있습니다.
 
 ```sh
 git clone https://github.com/maruchi1203/memento-layer.git
 cd memento-layer
 npm ci
-npm run app
+npm run app         # 개발용으로 실행 (설치한 앱은 먼저 종료)
+npm run app:build   # 설치 파일 만들기, src-tauri/target/release/bundle/에 생김
 ```
-
-처음 켜면 설정 창이 열립니다. 그다음부터는 트레이 아이콘에서 엽니다.
-배포용 실행 파일은 `npm run app:build -- --no-bundle`로 만들고, `src-tauri/target/release/`에 생깁니다.
 
 ## AI 연결하기
 
 앱을 한 번 실행해 생년월일을 저장한 다음 연결합니다.
 
-**Claude Desktop (Windows):** `npm run mcpb`로 만든 `src-tauri/target/release/memento-layer.mcpb`를 더블클릭합니다.
+**Claude Desktop (Windows):** [Releases](https://github.com/maruchi1203/memento-layer/releases)에서 `.mcpb` 파일을 받아 더블클릭합니다. 직접 만들려면 `npm run mcpb`를 실행합니다.
 
 **다른 AI 앱:** 로컬(stdio) MCP 서버를 지원하면 아래 설정으로 연결할 수 있습니다. 설정 파일의 위치와 형식은 앱마다 조금씩 다르고, 직접 확인한 앱은 Claude Desktop뿐입니다.
 
@@ -59,7 +65,7 @@ npm run app
 {
   "mcpServers": {
     "memento-layer": {
-      "command": "C:\\path\\to\\memento-layer.exe",
+      "command": "C:\\Users\\내이름\\AppData\\Local\\Memento Layer\\memento-layer.exe",
       "args": ["--mcp"]
     }
   }
@@ -104,7 +110,7 @@ npm run test:mcp    # 실제 MCP 서버를 켜서 도구 호출 (npm run app을 
 
 ## 앞으로 할 일
 
-- [ ] 자동 시작되는 설치 파일
+- [ ] Mac과 Linux 설치 파일 (실제 바탕화면에서 확인한 뒤)
 - [ ] 다른 앱이 전체 화면일 때 멈추기, CPU와 GPU 사용량 재기
 - [ ] 탐색기가 다시 시작되거나 해상도가 바뀌면 자동으로 다시 맞추기 (지금은 트레이 메뉴의 "바탕화면에 다시 붙이기")
 - [ ] 여러 모니터 (지금은 주 모니터만)
